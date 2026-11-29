@@ -6,15 +6,18 @@ import { fileURLToPath } from 'url';
 import fs from 'fs';
 import crypto from 'crypto';
 import dotenv from 'dotenv';
+import service from './service.mjs';
 
 dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const input = service.input();
+
 const config = {
-  port: process.env.PORT || 8080,
-  password: process.env.PASSWORD || '',
+  port: service.port(),
+  password: input.password?.expose() ?? '',
   corsOrigin: process.env.CORS_ORIGIN || '*',
   timeout: parseInt(process.env.REQUEST_TIMEOUT || '5000'),
   maxRetries: parseInt(process.env.MAX_RETRIES || '2'),
@@ -236,7 +239,7 @@ app.use((req, res) => {
 });
 
 // 启动服务器
-app.listen(config.port, () => {
+app.listen(config.port, '0.0.0.0', () => {
   console.log(`服务器运行在 http://localhost:${config.port}`);
   if (config.password !== '') {
     console.log('用户登录密码已设置');
